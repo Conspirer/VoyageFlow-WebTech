@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>VoyageFlow — Interactive Travel Experience Simulator</title>
+<meta name="description" content="VoyageFlow — registration, travel blog, price calculator, confirmation. Single-file demo." />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #faf7f2;               /* beige background */
+    --card: #ffffff;            /* white cards */
+    --muted:#8b857a;            /* warm grey/beige text */
+    --accent1:#d9a773;          /* sand / caramel */
+    --accent2:#f3cfa2;          /* light cream beige */
+    --accent-grad: linear-gradient(90deg,var(--accent1),var(--accent2));
+    --radius:14px;
+    --maxw:1100px;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+    background:var(--bg);
+    color:#3c3a35;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:28px}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+
+  .brand{display:flex;gap:12px;align-items:center}
+
+  .logo{
+    width:52px;height:52px;border-radius:12px;
+    display:grid;place-items:center;
+    color:white;font-weight:700;font-family:Playfair Display;
+    background:var(--accent-grad);
+    box-shadow:0 8px 18px rgba(217,167,115,0.25);
+  }
+
+  nav{display:flex;gap:12px;align-items:center}
+  nav a{
+    color:#3c3a35;
+    text-decoration:none;
+    padding:8px 12px;
+    border-radius:10px;
+    font-weight:600;
+  }
+
+  nav a.active{
+    background:var(--accent-grad);
+    color:#3c2f24;
+    box-shadow:0 8px 22px rgba(217,167,115,0.20);
+  }
+
+  .btn{
+    border:0;padding:10px 14px;border-radius:12px;
+    font-weight:700;cursor:pointer;
+  }
+
+  .btn.primary{
+    background:var(--accent-grad);
+    color:#3c2f24;
+    box-shadow:0 10px 20px rgba(217,167,115,0.20);
+  }
+
+  .btn.ghost{
+    background:transparent;
+    border:1px solid rgba(60,58,53,0.12);
+    color:#3c3a35;
+  }
+
+  /* Pages */
+  .page{display:none}
+  .page.active{display:block}
+
+  /* Registration */
+  .card{
+    background:var(--card);
+    border-radius:12px;
+    padding:18px;
+    box-shadow:0 12px 30px rgba(0,0,0,0.05);
+  }
+
+  form{display:grid;gap:12px}
+  label{font-size:13px;color:var(--muted)}
+  input,select{
+    padding:12px;border-radius:10px;
+    border:1px solid #e4ddd2;
+    background:#fff8f1;
+    font-size:15px;
+    color:#3c3a35;
+  }
+
+  .row{display:flex;gap:12px}
+  .row .col{flex:1}
+
+  .error{
+    color:#b85442;
+    font-size:13px;margin-top:6px;display:none;
+  }
+
+  /* Blog */
+  .sticky-nav{
+    position:sticky;top:18px;
+    padding:6px 0;display:flex;gap:8px;
+    z-index:10;
+  }
+
+  .blog-section{
+    padding:48px 0;
+    border-radius:10px;
+    background:transparent; /* merged with page background by default */
+  }
+
+  .blog-section img{
+    width:100%;height:220px;
+    object-fit:cover;border-radius:10px;
+    box-shadow: 0 6px 18px rgba(60,58,53,0.06);
+  }
+
+  .sections-grid{display:grid;gap:24px}
+
+  .section-hero{
+    display:grid;grid-template-columns:1fr 420px;
+    gap:28px;align-items:center;
+  }
+
+  /* Calculator */
+  .options{display:grid;gap:12px}
+  .option{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px;border-radius:10px;
+    border:1px solid #e8e1d6;
+    background:#fffdf8;
+  }
+
+  .option input{
+    transform:scale(1.2);
+    accent-color:#d9a773;   /* beige accent */
+  }
+
+  .total-bar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px;border-radius:12px;
+    background:linear-gradient(90deg,#d9a77322,#f3cfa220);
+    margin-top:12px;
+  }
+
+  /* Modals */
+  .backdrop{
+    position:fixed;inset:0;background:rgba(0,0,0,0.45);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .18s ease;
+  }
+
+  .backdrop.open{opacity:1;pointer-events:auto}
+
+  .modal{
+    background:white;border-radius:12px;padding:18px;
+    max-width:520px;width:94%;
+    box-shadow:0 24px 48px rgba(0,0,0,0.20);
+    text-align:center;
+  }
+
+  .modal h3{
+    margin:6px 0 12px;
+    font-family:Playfair Display;
+    color:#3c3a35;
+  }
+
+  /* Thank You */
+  .thank-card{text-align:center;padding:48px;border-radius:12px}
+
+  /* Footer */
+  footer{
+    padding:28px 0;text-align:center;
+    color:var(--muted);font-size:14px;
+  }
+
+  /* Responsive */
+  @media (max-width:980px){
+    .section-hero{grid-template-columns:1fr}
+    .wrap{padding:18px}
+    .blog-section img{height:180px}
+  }
+
+  @media (max-width:560px){
+    .row{flex-direction:column}
+    .sticky-nav{overflow:auto}
+  }
+
+  /* ---- Blog: blend sections into page (no white cards) ---- */
+  .blog-section.card,
+  .sections-grid .card.blog-section {
+    background: transparent !important;   /* remove white background */
+    box-shadow: none !important;          /* remove card shadow */
+    border: none !important;              /* remove any border */
+    padding: 18px 0 !important;           /* keep vertical spacing, remove heavy padding */
+    border-radius: 0 !important;          /* square with page */
+  }
+
+  /* tighten the inner text area so it sits visually on the beige background */
+  .blog-section h2,
+  .blog-section p {
+    margin-left: 6px;
+    margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand" role="banner">
+      <div class="logo" aria-hidden="true">VF</div>
+      <div>
+        <div style="font-weight:700;font-family:Playfair Display">VoyageFlow</div>
+        <div style="font-size:13px;color:var(--muted)">Interactive Travel Simulator</div>
+      </div>
+    </div>
+    <nav aria-label="Main navigation">
+      <a href="#" class="nav-link active" data-target="page-register">Register</a>
+      <a href="#" class="nav-link" data-target="page-blog">Blog</a>
+      <a href="#" class="nav-link" data-target="page-calc">Planner</a>
+      <a href="#" class="nav-link" data-target="page-thanks">Confirm</a>
+    </nav>
+  </header>
+
+  <!-- PAGE 1: Registration -->
+  <main id="page-register" class="page active" aria-live="polite">
+    <section style="display:grid;gap:18px;align-items:center">
+      <div style="display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center" class="section-hero">
+        <div>
+          <h1 style="font-family:Playfair Display;margin:0 0 12px">Start your Voyage</h1>
+          <p style="color:var(--muted);margin:0 0 18px">Quick registration to personalize your simulated travel experience. All client-side — no account required.</p>
+          <div class="card">
+            <form id="regForm" novalidate>
+              <div class="row">
+                <div class="col">
+                  <label for="fullname">Full name</label>
+                  <input id="fullname" name="fullname" type="text" placeholder="Jane Doe" required>
+                  <div class="error" id="err-name">Name must be at least 2 characters.</div>
+                </div>
+                <div class="col">
+                  <label for="phone">Phone (10 digits)</label>
+                  <input id="phone" name="phone" type="tel" placeholder="9876543210" inputmode="numeric" maxlength="10" required>
+                  <div class="error" id="err-phone">Enter a 10 digit phone number.</div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col">
+                  <label for="email">Email</label>
+                  <input id="email" name="email" type="email" placeholder="you@domain.com" required>
+                  <div class="error" id="err-email">Enter a valid email address.</div>
+                </div>
+                <div class="col">
+                  <label for="pincode">PIN Code (6 digits)</label>
+                  <input id="pincode" name="pincode" type="text" maxlength="6" inputmode="numeric" placeholder="560001" required>
+                  <div class="error" id="err-pin">PIN must be 6 digits.</div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:10px;margin-top:8px;align-items:center;flex-wrap:wrap">
+                <button class="btn primary" type="submit">Submit</button>
+                <button type="button" class="btn ghost" id="fillDemo">Use demo data</button>
+                <div style="color:var(--muted);font-size:13px">We only simulate — nothing is stored.</div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="display:grid;gap:10px;align-items:center">
+            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=1" alt="travel" style="width:100%;height:220px;object-fit:cover;border-radius:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-weight:700">Travel Blog</div>
+                <div style="font-size:13px;color:var(--muted)">Articles & destinations to explore next</div>
+              </div>
+              <div style="font-size:12px;color:var(--muted)">4 min read</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;color:var(--muted);font-size:13px;margin-top:6px">Tip: Complete registration to unlock planner and booking simulation.</div>
+    </section>
+  </main>
+
+  <!-- PAGE 2: Travel Blog & Destinations -->
+  <section id="page-blog" class="page" aria-hidden="true">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div style="font-weight:700;font-size:18px">Explore Destinations</div>
+      <div class="sticky-nav" role="navigation" aria-label="Blog sections">
+        <a href="#paris" class="section-link btn ghost">Paris</a>
+        <a href="#tokyo" class="section-link btn ghost">Tokyo</a>
+        <a href="#rome" class="section-link btn ghost">Rome</a>
+        <a href="#santorini" class="section-link btn ghost">Santorini</a>
+        <a href="#bali" class="section-link btn ghost">Bali</a>
+      </div>
+    </div>
+
+    <div class="sections-grid" style="margin-top:18px">
+      <article id="paris" class="blog-section card" tabindex="0">
+        <h2 style="margin:6px 0 8px">Paris — Light & Layers</h2>
+        <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=1" alt="Paris">
+        <p style="color:var(--muted);margin-top:8px">Cafés, cobbled streets and late sunsets. Explore the intimate corners and major museums.</p>
+      </article>
+
+      <article id="tokyo" class="blog-section card" tabindex="0">
+        <h2 style="margin:6px 0 8px">Tokyo — Neon & Tradition</h2>
+        <img src="https://images.unsplash.com/photo-1549692520-acc6669e2f0c?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=2" alt="Tokyo">
+        <p style="color:var(--muted);margin-top:8px">From shrines to skyscrapers — Tokyo pairs serenity and energy like nowhere else.</p>
+      </article>
+
+      <article id="rome" class="blog-section card" tabindex="0">
+        <h2 style="margin:6px 0 8px">Rome — Ruins & Gelato</h2>
+        <img src="https://images.unsplash.com/photo-1508057198894-247b23fe5ade?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=3" alt="Rome">
+        <p style="color:var(--muted);margin-top:8px">History at every corner. Sample the piazzas, art and food markets.</p>
+      </article>
+
+      <article id="santorini" class="blog-section card" tabindex="0">
+        <h2 style="margin:6px 0 8px">Santorini — White & Blue</h2>
+        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=4" alt="Santorini">
+        <p style="color:var(--muted);margin-top:8px">Cliffside views, sunsets, and vino. Ideal for slow travel and photos.</p>
+      </article>
+
+      <article id="bali" class="blog-section card" tabindex="0">
+        <h2 style="margin:6px 0 8px">Bali — Green & Calm</h2>
+        <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=5" alt="Bali">
+        <p style="color:var(--muted);margin-top:8px">Rice terraces, surf beaches and wellness retreats. Reconnect with nature.</p>
+      </article>
+    </div>
+
+    <div class="cta-row" style="margin-top:20px">
+      <button class="btn primary" id="toCalcBtn">Go to Itinerary & Price Calculator</button>
+    </div>
+  </section>
+
+  <!-- PAGE 3: Trip Itinerary & Price Calculator -->
+  <section id="page-calc" class="page" aria-hidden="true">
+    <h2 style="margin:8px 0 12px;font-family:Playfair Display">Trip Planner & Price Calculator</h2>
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start">
+      <div class="card">
+        <h3 style="margin:0 0 12px">Travel Options</h3>
+        <div class="options" id="travelOptions">
+          <label class="option"><span>Economy Flight</span><input data-price="250" type="checkbox"></label>
+          <label class="option"><span>Premium Flight</span><input data-price="600" type="checkbox"></label>
+          <label class="option"><span>Train (one-way)</span><input data-price="60" type="checkbox"></label>
+        </div>
+
+        <h3 style="margin:16px 0 12px">Food Packages</h3>
+        <div class="options" id="foodOptions">
+          <label class="option"><span>Local Eats Pack</span><input data-price="45" type="checkbox"></label>
+          <label class="option"><span>Gourmet Dining</span><input data-price="120" type="checkbox"></label>
+          <label class="option"><span>Street Food Sampler</span><input data-price="25" type="checkbox"></label>
+        </div>
+
+        <h3 style="margin:16px 0 12px">Activities</h3>
+        <div class="options" id="activityOptions">
+          <label class="option"><span>City Walking Tour</span><input data-price="30" type="checkbox"></label>
+          <label class="option"><span>Museum Pass</span><input data-price="20" type="checkbox"></label>
+          <label class="option"><span>Boat Trip</span><input data-price="80" type="checkbox"></label>
+        </div>
+
+        <div class="total-bar" aria-live="polite">
+          <div style="font-weight:700">Total</div>
+          <div style="font-weight:800;font-size:18px" id="totalPrice">$0</div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:14px">
+          <button class="btn primary" id="confirmTrip">Confirm</button>
+          <button class="btn ghost" id="resetCalc">Reset</button>
+        </div>
+      </div>
+
+      <aside class="card" aria-label="summary">
+        <div style="font-weight:700;margin-bottom:8px">Summary</div>
+        <div style="color:var(--muted);font-size:14px" id="summaryList">No options selected yet.</div>
+        <div style="height:12px"></div>
+        <div style="font-size:13px;color:var(--muted)">Tip: select combinations — total updates instantly.</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- PAGE 4: Confirmation / Thank You -->
+  <section id="page-thanks" class="page" aria-hidden="true">
+    <div class="card thank-card">
+      <div style="font-size:34px;font-family:Playfair Display;margin-bottom:6px">Booking Simulated</div>
+      <div style="color:var(--muted);margin-bottom:18px">Thanks for trying VoyageFlow — this is a simulated confirmation. No real booking was made.</div>
+      <div style="font-weight:700;font-size:22px" id="finalTotal">$0</div>
+      <div style="margin-top:18px;display:flex;gap:12px;justify-content:center">
+        <button class="btn primary" id="startOver">Start Over</button>
+        <button class="btn ghost" id="downloadSummary">Download Summary</button>
+      </div>
+    </div>
+  </section>
+
+  <footer><div style="color:var(--muted)">VoyageFlow • Client-side demo • Built with HTML/CSS/JS</div></footer>
+</div>
+
+<!-- Modal: registration success -->
+<div id="modalReg" class="backdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="regOkTitle">
+    <h3 id="regOkTitle">Registration Successful</h3>
+    <p style="color:var(--muted)">Welcome aboard! Personalization unlocked.</p>
+    <div style="margin-top:12px;display:flex;gap:10px;justify-content:center">
+      <button class="btn primary" id="modalRegNext">Go to Blog</button>
+      <button class="btn ghost" id="modalRegClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: confirm trip -->
+<div id="modalConfirm" class="backdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle">Confirm Trip</h3>
+    <p style="color:var(--muted)" id="confirmDesc">You're about to confirm your selected options.</p>
+    <div style="margin-top:12px;display:flex;gap:10px;justify-content:center">
+      <button class="btn primary" id="modalConfirmYes">Confirm & Continue</button>
+      <button class="btn ghost" id="modalConfirmNo">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: final success -->
+<div id="modalFinal" class="backdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="finalTitle">
+    <h3 id="finalTitle">All Set</h3>
+    <p style="color:var(--muted)">Booking simulation complete. Proceed to confirmation page.</p>
+    <div style="margin-top:12px;display:flex;gap:10px;justify-content:center">
+      <button class="btn primary" id="modalFinalNext">View Confirmation</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== BASIC NAVIGATION (single-file multi-view) ===== */
+const pages = {
+  register: document.getElementById('page-register'),
+  blog: document.getElementById('page-blog'),
+  calc: document.getElementById('page-calc'),
+  thanks: document.getElementById('page-thanks'),
+};
+const navLinks = document.querySelectorAll('.nav-link');
+function showPage(key){
+  Object.values(pages).forEach(p=>{ p.classList.remove('active'); p.setAttribute('aria-hidden','true') });
+  pages[key].classList.add('active'); pages[key].removeAttribute('aria-hidden');
+  navLinks.forEach(n=> n.classList.toggle('active', n.dataset.target === 'page-'+key));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+// nav click handlers
+navLinks.forEach(a=>{
+  a.addEventListener('click', e=>{
+    e.preventDefault();
+    const tgt = a.dataset.target.replace('page-','');
+    showPage(tgt);
+  });
+});
+
+/* ===== REGISTRATION VALIDATION & MODAL ===== */
+const regForm = document.getElementById('regForm');
+const errName = document.getElementById('err-name');
+const errPhone = document.getElementById('err-phone');
+const errEmail = document.getElementById('err-email');
+const errPin = document.getElementById('err-pin');
+
+function validateName(v){ return v && v.trim().length >= 2; }
+function validatePhone(v){ return /^\d{10}$/.test(v); }
+function validateEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+function validatePin(v){ return /^\d{6}$/.test(v); }
+
+/* ---------- PATCHED: registration flow with auto-navigation ---------- */
+let _regAutoNavTimer = null;
+
+regForm.addEventListener('submit', e=>{
+  e.preventDefault();
+  const data = new FormData(regForm);
+  const name = data.get('fullname')||'';
+  const phone = (data.get('phone')||'').trim();
+  const email = (data.get('email')||'').trim();
+  const pin = (data.get('pincode')||'').trim();
+  let ok = true;
+  if(!validateName(name)){ errName.style.display='block'; ok=false; } else errName.style.display='none';
+  if(!validatePhone(phone)){ errPhone.style.display='block'; ok=false; } else errPhone.style.display='none';
+  if(!validateEmail(email)){ errEmail.style.display='block'; ok=false; } else errEmail.style.display='none';
+  if(!validatePin(pin)){ errPin.style.display='block'; ok=false; } else errPin.style.display='none';
+  if(!ok) return;
+  openModal('modalReg');
+
+  // start an auto-navigation timer: close modal and navigate to Blog after 1600ms
+  if(_regAutoNavTimer) clearTimeout(_regAutoNavTimer);
+  _regAutoNavTimer = setTimeout(()=>{
+    closeModal('modalReg');
+    showPage('blog');
+    _regAutoNavTimer = null;
+  }, 1600);
+});
+
+// demo fill
+document.getElementById('fillDemo').addEventListener('click', ()=>{
+  document.getElementById('fullname').value = 'Alex Traveler';
+  document.getElementById('phone').value = '9876543210';
+  document.getElementById('email').value = 'alex@example.com';
+  document.getElementById('pincode').value = '560001';
+});
+
+/* modal helpers */
+function openModal(id){
+  const el = document.getElementById(id);
+  el.classList.add('open');
+  el.removeAttribute('aria-hidden');
+}
+function closeModal(id){
+  const el = document.getElementById(id);
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden','true');
+}
+
+/* If user clicks the modal buttons, cancel the auto-timer and act immediately */
+document.getElementById('modalRegNext').addEventListener('click', ()=>{
+  if(_regAutoNavTimer) { clearTimeout(_regAutoNavTimer); _regAutoNavTimer = null; }
+  closeModal('modalReg');
+  showPage('blog');
+});
+document.getElementById('modalRegClose').addEventListener('click', ()=>{
+  if(_regAutoNavTimer) { clearTimeout(_regAutoNavTimer); _regAutoNavTimer = null; }
+  closeModal('modalReg');
+});
+
+/* close modal on backdrop click and ESC */
+document.querySelectorAll('.backdrop').forEach(b=>{
+  b.addEventListener('click', e=>{
+    if(e.target === b) b.classList.remove('open');
+  });
+});
+window.addEventListener('keydown', e=>{
+  if(e.key === 'Escape') document.querySelectorAll('.backdrop.open').forEach(b=>b.classList.remove('open'));
+});
+
+/* ===== BLOG: smooth scroll to sections ===== */
+document.querySelectorAll('.section-link').forEach(a=>{
+  a.addEventListener('click', e=>{
+    e.preventDefault();
+    const id = a.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+});
+
+/* Add handler for Blog -> Planner CTA button */
+const toCalcBtn = document.getElementById('toCalcBtn');
+if(toCalcBtn){
+  toCalcBtn.addEventListener('click', ()=>{
+    showPage('calc');
+  });
+}
+
+/* ===== CALCULATOR: realtime total & summary ===== */
+function parsePrice(input){
+  return Number(input.dataset.price || 0);
+}
+function recalc(){
+  const checkboxes = document.querySelectorAll('#travelOptions input, #foodOptions input, #activityOptions input');
+  let total = 0;
+  const picked = [];
+  checkboxes.forEach(cb=>{
+    if(cb.checked){
+      total += parsePrice(cb);
+      const lbl = cb.closest('label').querySelector('span');
+      if(lbl) picked.push(`${lbl.textContent} ($${parsePrice(cb)})`);
+    }
+  });
+  document.getElementById('totalPrice').textContent = `$${total}`;
+  document.getElementById('summaryList').textContent = picked.length ? picked.join(' · ') : 'No options selected yet.';
+  return total;
+}
+// attach listeners
+document.querySelectorAll('#travelOptions input, #foodOptions input, #activityOptions input').forEach(cb=>{
+  cb.addEventListener('change', recalc);
+});
+// reset
+document.getElementById('resetCalc').addEventListener('click', ()=>{
+  document.querySelectorAll('#page-calc input[type="checkbox"]').forEach(cb=>cb.checked = false);
+  recalc();
+});
+
+/* confirm modal flow for trip */
+document.getElementById('confirmTrip').addEventListener('click', ()=>{
+  const total = recalc();
+  const desc = document.getElementById('confirmDesc');
+  desc.textContent = total > 0 ? `Total: $${total}. Proceed to confirm?` : `No options selected. Proceed with empty booking?`;
+  openModal('modalConfirm');
+});
+document.getElementById('modalConfirmNo').addEventListener('click', ()=> closeModal('modalConfirm'));
+document.getElementById('modalConfirmYes').addEventListener('click', ()=>{
+  closeModal('modalConfirm');
+  openModal('modalFinal');
+});
+
+/* final modal */
+document.getElementById('modalFinalNext').addEventListener('click', ()=>{
+  closeModal('modalFinal');
+  const final = recalc();
+  document.getElementById('finalTotal').textContent = `Estimated Total: $${final}`;
+  showPage('thanks');
+});
+
+/* START OVER / download summary */
+document.getElementById('startOver').addEventListener('click', ()=>{
+  regForm.reset();
+  document.querySelectorAll('#page-calc input[type="checkbox"]').forEach(cb=>cb.checked=false);
+  recalc();
+  showPage('register');
+});
+document.getElementById('downloadSummary').addEventListener('click', ()=>{
+  const name = document.getElementById('fullname').value || 'Guest';
+  const phone = document.getElementById('phone').value || '';
+  const email = document.getElementById('email').value || '';
+  const total = recalc();
+  const summary = `VoyageFlow Summary\nName: ${name}\nPhone: ${phone}\nEmail: ${email}\nTotal: $${total}\n\nSelected Options:\n${document.getElementById('summaryList').textContent}`;
+  const blob = new Blob([summary], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'voyageflow_summary.txt'; document.body.appendChild(a); a.click();
+  a.remove(); URL.revokeObjectURL(url);
+});
+
+/* simple progressive enhancement: recalc initial */
+recalc();
+</script>
+</body>
+</html>
